@@ -39,3 +39,30 @@ header{padding:16px 28px;gap:24px}header h1{font-size:34px}header small{font-siz
 #map.hdr-map-heritage .leaflet-tile-pane{filter:saturate(.38) sepia(.13) brightness(1.055) contrast(.88)}
 .map-appearance-label{display:flex!important;flex-direction:column;align-items:stretch!important;gap:8px;margin-bottom:16px}
 .map-appearance-label select{width:100%;min-height:44px}
+
+/* V1.8.7 — mobile map-first layout. Keep map overlays independent of tile filtering. */
+#map.hdr-map-heritage .leaflet-tile-pane{filter:saturate(.25) sepia(.09) brightness(1.09) contrast(.86)}
+.app-version{font-size:12px;color:#536477}
+@media(max-width:999px){
+ body.map-screen{position:relative;overflow:hidden}
+ body.map-screen header{position:absolute;z-index:20;top:calc(env(safe-area-inset-top) + 8px);left:10px;right:10px;min-height:48px;height:50px;padding:3px 8px 3px 12px;border-radius:15px;gap:6px;box-shadow:0 2px 12px #14263d33}
+ body.map-screen header>div{flex:1;min-width:0}body.map-screen header h1{font-size:clamp(16px,4.7vw,24px);white-space:nowrap;letter-spacing:-.6px}body.map-screen header small{display:none}
+ body.map-screen .city-picker{font-size:0;flex:none}body.map-screen .city-picker select{font-size:12px;padding:5px;max-width:65px;min-height:36px}
+ body.map-screen #header-profile{border:0;min-width:44px;width:44px;height:44px;padding:0;flex:none}body.map-screen #header-medal{height:36px;width:28px}body.map-screen #header-name{display:none}
+ body.map-screen main{overflow:hidden}body.map-screen #carte{position:relative;padding:0;height:100%;display:block}
+ body.map-screen .map-wrap{position:absolute;inset:0;min-height:0;border:0}body.map-screen #map{height:100%;min-height:0;border-radius:0}
+ body.map-screen #carte>.tools{position:absolute;z-index:10;top:calc(env(safe-area-inset-top) + 66px);left:10px;right:10px;margin:0;padding:0;gap:6px;display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,36%)}
+ body.map-screen #carte>.tools input,body.map-screen #carte>.tools select{width:100%;max-width:none;min-height:44px;font-size:16px;padding:8px;box-shadow:0 2px 8px #14263d22;border-radius:12px}body.map-screen #carte>.tools select{font-size:12px}
+ body.map-screen #suggestions{position:absolute;z-index:12;top:calc(env(safe-area-inset-top) + 114px);left:10px;right:10px;max-height:35dvh;background:#fffdf8;border-radius:12px}body.map-screen #suggestions:empty{display:none}
+ body.map-screen #mapstatus{position:absolute;z-index:11;top:calc(env(safe-area-inset-top) + 116px);left:12px;right:12px;background:#fffdf8;border-radius:8px;padding:6px;pointer-events:none}body.map-screen #mapstatus:empty{display:none}
+ body.map-screen .walk-controls{position:absolute;z-index:5;right:12px;bottom:148px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding:0;background:transparent;pointer-events:none}
+ body.map-screen .walk-controls button,body.map-screen .map-action{pointer-events:auto;flex:none;width:48px;height:48px;min-width:48px;min-height:48px;border-radius:50%;padding:0;font-size:0;box-shadow:0 2px 10px #14263d33;background:#fffdf8;color:#14263D;display:grid;place-items:center}
+ body.map-screen .walk-controls button::before,body.map-screen .map-action::before{font-size:24px;line-height:1;grid-area:1/1}
+ body.map-screen #geolocate::before{content:'⌖'}body.map-screen #add-poi::before{content:'+'}body.map-screen #walk-toggle::before{content:'◎'}body.map-screen #layers-open::before{content:'▱'}body.map-screen #nearby-open::before{content:'ⓘ'}
+ body.map-screen #walk-toggle[aria-pressed=true]{background:#327a54;color:white}body.map-screen #walk-toggle[aria-pressed=true]::before{content:'■'}
+ body.map-screen #geolocate span{display:none}body.map-screen #geolocate{top:auto;bottom:88px;right:12px}body.map-screen #add-poi{top:auto;bottom:32px;right:12px}
+ body.map-screen #maphint{position:absolute;z-index:4;bottom:27px;left:10px;max-width:calc(100% - 78px);padding:5px 8px;border-radius:8px;background:#fffdf8e8;pointer-events:none;font-size:11px}
+ body.map-screen nav{flex:none;padding-bottom:env(safe-area-inset-bottom);background:#fffdf8}body.map-screen nav button{min-height:48px;padding:4px 3px;gap:2px}body.map-screen nav svg{width:20px;height:20px}body.map-screen footer{display:none}
+ body.map-screen .leaflet-control-attribution{font-size:9px;max-width:100%;white-space:normal}
+ @media(max-height:520px){body.map-screen .walk-controls{bottom:30px;right:70px;flex-direction:row}body.map-screen #maphint{bottom:8px;max-width:55%}}
+}

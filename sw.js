@@ -1,5 +1,5 @@
-const CACHE='hdr-v1.8.6';
-const shell=['./','./index.html','./style.css?v=1.8.6','./app.js?v=1.8.6','./admin.js?v=1.8.6','./stats.js?v=1.8.6','./patrimoine.js?v=1.8.6','./manifest.json','./assets/icon-192.png','./assets/icon-512.png'];
+const CACHE='hdr-v1.8.7';
+const shell=['./','./index.html','./style.css?v=1.8.7','./app.js?v=1.8.7','./admin.js?v=1.8.7','./stats.js?v=1.8.7','./patrimoine.js?v=1.8.7','./manifest.json','./assets/icon-192.png','./assets/icon-512.png'];
 const data=['data/index-rues.json','data/rues.geojson','data/arrondissements.geojson'].map(p=>new URL(p,self.registration.scope).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(shell))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('hdr-')&&k!==CACHE).map(k=>caches.delete(k))))));
