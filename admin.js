@@ -38,10 +38,11 @@
     if (initialized || loading) return;
     loading = true; el('admin-retry').hidden = true; status('Chargement de la connexion Google…');
     function failed(){loading=false; status('Impossible de charger la connexion Google.');el('admin-retry').hidden=false;}
-    function ready(){try{google.accounts.id.initialize({client_id:CLIENT_ID,callback:authenticate,auto_select:false,ux_mode:'popup'});google.accounts.id.renderButton(el('google-login'),{theme:'outline',size:'large',text:'signin_with',width:Math.min(300,Math.max(200,el('google-login').clientWidth))});initialized=true;loading=false;status('');}catch(e){failed();}}
+    function ready(){try{google.accounts.id.initialize({client_id:CLIENT_ID,callback:authenticate,auto_select:false,ux_mode:'popup',use_fedcm_for_button:false});google.accounts.id.renderButton(el('google-login'),{theme:'outline',size:'large',text:'signin_with',click_listener:()=>status('Bouton Google activé. Si aucune fenêtre ne s’ouvre, utilise le diagnostic ci-dessous.'),width:Math.min(300,Math.max(200,el('google-login').clientWidth))});initialized=true;loading=false;status('Service Google chargé.');}catch(e){failed();}}
     if(window.google?.accounts?.id){ready();return;}
     const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;script.onload=ready;script.onerror=()=>{script.remove();failed();};document.head.append(script);
   }
+  el('admin-diagnostic').addEventListener('click',()=>{status('Diagnostic : Google '+(window.google?.accounts?.id?'chargé':'non chargé')+' ; bouton '+(el('google-login').querySelector('iframe')?'iframe présent':'iframe absent')+' ; origine '+location.origin+' ; navigateur '+navigator.userAgent);});
   document.querySelector('nav button[data-tab="admin"]').addEventListener('click',init);
   el('admin-retry').addEventListener('click',init);
   el('admin-logout').addEventListener('click',()=>logout());
