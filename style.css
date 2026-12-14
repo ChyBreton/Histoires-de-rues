@@ -33,3 +33,9 @@ header{padding:16px 28px;gap:24px}header h1{font-size:34px}header small{font-siz
 }
 
 .index-switch{display:flex;gap:8px;margin:0 0 14px;padding:4px;background:#e9e5db;border-radius:12px}.index-switch button{flex:1;margin:0;min-height:44px}.index-switch button[aria-pressed=true]{background:#14263D;color:#F7F3E9}.point-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.point-tools input{grid-column:1/-1}.point-tools select,.point-tools input{min-width:0;width:100%;min-height:44px}.point-index-row{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;width:100%;min-height:55px}.point-index-row small{color:#526579;font-size:.8rem}#point-count{font-size:.9rem;color:#526579}#point-list{display:grid;gap:8px}#point-refresh{margin-top:8px}.sheet-arrow::after{content:'↑'}#fiche.expanded .sheet-arrow::after{content:'↓'}@media(min-width:1000px){#point-list{grid-template-columns:repeat(2,minmax(0,1fr))}.point-tools{grid-template-columns:2fr 1fr 1fr 1fr}.point-tools input{grid-column:auto}.sheet-arrow::after{content:'↓'}#fiche.expanded .sheet-arrow::after{content:'↑'}}
+
+/* Patrimonial: filter the raster tiles only, never the interactive overlays. */
+#map.hdr-map-heritage{background:#f3efe5}
+#map.hdr-map-heritage .leaflet-tile-pane{filter:saturate(.38) sepia(.13) brightness(1.055) contrast(.88)}
+.map-appearance-label{display:flex!important;flex-direction:column;align-items:stretch!important;gap:8px;margin-bottom:16px}
+.map-appearance-label select{width:100%;min-height:44px}
