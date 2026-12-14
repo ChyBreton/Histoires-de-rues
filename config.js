@@ -1,0 +1,1 @@
+window.HDR_CONFIG = { mapsKey: "COLLER_ICI_LA_CLE_DE_DEMONSTRATION" };
