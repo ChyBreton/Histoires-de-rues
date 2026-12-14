@@ -24,7 +24,7 @@ header{gap:8px;justify-content:space-between;padding:calc(10px + env(safe-area-i
 
 #profile-edit{margin-top:8px;min-height:44px;background:transparent;color:inherit;border:1px solid currentColor;border-radius:8px;padding:8px 12px;font-size:14px} .walk-controls #nearby-open{white-space:normal}
 
-/* V1.8.3 — paramètres discrets et disposition grands écrans */
+/* V1.8.4 — paramètres discrets et disposition grands écrans */
 .grade-card{position:relative}.grade-card>div{padding-right:34px}#stats #profile-edit{position:absolute;top:8px;right:8px;margin:0;padding:10px;width:44px;height:44px;min-height:44px;border:0;background:transparent;color:#F7F3E9;display:grid;place-items:center}#profile-edit svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#profile-edit:hover{background:#ffffff18}#profile-edit:focus-visible{outline:2px solid #D5AE42;outline-offset:2px}.desktop-only{display:none}
 @media(min-width:1000px){
 header{padding:16px 28px;gap:24px}header h1{font-size:34px}header small{font-size:13px}#header-profile{max-width:150px;flex-direction:row;padding:5px 12px;gap:8px}#header-name{font-size:13px}#header-medal{height:42px;width:32px}

@@ -1,1 +1,8 @@
-const CACHE='hdr-v1.8.3';self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./style.css?v=1.8.3','./app.js?v=1.8.3','./admin.js?v=1.8.3','./stats.js?v=1.8.3','./patrimoine.js?v=1.8.3','./manifest.json','./assets/icon-192.png','./assets/icon-512.png']))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('hdr-')&&k!==CACHE).map(k=>caches.delete(k))))));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request).then(r=>r||Response.error())))});
+const CACHE='hdr-v1.8.4';
+const shell=['./','./index.html','./style.css?v=1.8.4','./app.js?v=1.8.4','./admin.js?v=1.8.4','./stats.js?v=1.8.4','./patrimoine.js?v=1.8.4','./manifest.json','./assets/icon-192.png','./assets/icon-512.png'];
+const data=['data/index-rues.json','data/rues.geojson','data/arrondissements.geojson'].map(p=>new URL(p,self.registration.scope).href);
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(shell))));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('hdr-')&&k!==CACHE).map(k=>caches.delete(k))))));
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==self.location.origin)return;
+const isData=data.includes(r.url);const isShell=shell.some(p=>new URL(p,self.registration.scope).href===r.url);if(!isData&&!isShell&&r.mode!=='navigate')return;
+e.respondWith((async()=>{const c=await caches.open(CACHE);try{const response=await fetch(r);if(response.ok&&isData){try{await c.put(r,response.clone())}catch{}}if(response.ok)return response;const old=await c.match(r);return old||response;}catch{ return await c.match(r)||(r.mode==='navigate'?await c.match('./index.html'):null)||Response.error();}})());});
