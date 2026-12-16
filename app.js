@@ -67,6 +67,34 @@ function hdrApplySectors(id,values){const r=byId.get(id);if(!r)return;const sect
 async function hdrSyncSectors(){try{const u=new URL(API_URL);u.searchParams.set('action','secteurs');const c=new AbortController(),timer=setTimeout(()=>c.abort(),30000);try{const res=await fetch(u,{signal:c.signal,cache:'no-store'});const d=await res.json();if(!res.ok||!d.success||!d.secteurs)throw Error(d.erreur||'Synchronisation indisponible');for(const [id,v] of Object.entries(d.secteurs))hdrApplySectors(id,v);refreshMap();render();stats();}finally{clearTimeout(timer)}}catch(e){console.warn('Secteurs: données statiques utilisées',e)}}
 (()=>{const handle=$('sheet-expand');let start=null;handle.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){start=e.clientY;handle.setPointerCapture(e.pointerId)}});handle.addEventListener('pointercancel',()=>start=null);let suppress=false;handle.addEventListener('pointerup',e=>{if(start===null)return;const dy=e.clientY-start;start=null;if(Math.abs(dy)>30){suppress=true;expandStreetSheet(dy<0);setTimeout(()=>suppress=false,400)}});handle.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();suppress=false}},true)})();
 
-function hdrAddressOrder(value){return String(value||'').split('\n').map(line=>{const m=line.match(/^\s*(.+?),\s*(\d+(?:\s*(?:bis|ter|quater|[A-Z]))?(?:\s*[-–]\s*\d+(?:\s*(?:bis|ter|quater|[A-Z]))?)?)\s*$/i);return m?m[2]+' '+m[1].trim():line;}).join('\n');}
-function hdrQuartierTags(root,quartiers,secteurs){const q=(Array.isArray(quartiers)?quartiers:String(quartiers||'').split(/[\n;]/)).map(x=>String(x).trim()).filter(Boolean);const ss=(secteurs||[]).map(x=>Number(x.slice(1))).map(n=>n+(n===1?'er':'e')+' arrondissement');if(!q.length&&!ss.length)return;const box=document.createElement('div');box.className='fiche-field';const h=document.createElement('h3');h.textContent='Quartiers';box.append(h);const tags=document.createElement('div');tags.className='hdr-fiche-tags';for(const [items,cls] of [[q,'quartier'],[ss,'secteur']])for(const v of items){const t=document.createElement('span');t.className='hdr-fiche-tag '+cls;t.textContent=v;tags.append(t)}box.append(tags);root.append(box)}
+function hdrAddressOrder(value){
+ const number=String.raw`\d+(?:\s*(?:bis|ter|quater|[A-Z]))?(?:\s*[-–]\s*\d+(?:\s*(?:bis|ter|quater|[A-Z]))?)?`;
+ const pair=new RegExp(String.raw`^(.+?),\s*(${number})\s*$`,'i');
+ return String(value||'').split('\n').map(line=>{
+ const clean=line.trim().replace(/\.$/,'');
+ const parts=clean.split(/,\s*(?:et\s+|ainsi que\s+)|;\s*|\s+et\s+(?=[^,]+,\s*\d)/i);
+ const matches=parts.map(x=>x.match(pair)); if(matches.some(x=>!x))return line;
+ const types=/^(boulevards?|rues?|avenues?|places?|quais?|impasses?|passages?|allées?|routes?|cours|chemins?|squares?|ponts?)\s+/i;
+ const first=matches[0][1].match(types); if(!first)return line;
+ const singular=first[1].toLowerCase().replace(/s$/,''); const type=first[1].toLowerCase()==='cours'?'cours':singular;
+ return matches.map((m,i)=>{let name=m[1].trim();if(i===0)name=name.replace(types,type+' ');else if(!types.test(name))name=type+' '+name;return m[2]+' '+name;}).join(' et ');
+ }).join('\n');
+}
+const hdrParisQuartiers=[
+'Saint-Germain-l’Auxerrois|Halles|Palais-Royal|Place-Vendôme','Gaillon|Vivienne|Mail|Bonne-Nouvelle','Arts-et-Métiers|Enfants-Rouges|Archives|Sainte-Avoye','Saint-Merri|Saint-Gervais|Arsenal|Notre-Dame','Saint-Victor|Jardin-des-Plantes|Val-de-Grâce|Sorbonne','Monnaie|Odéon|Notre-Dame-des-Champs|Saint-Germain-des-Prés','Saint-Thomas-d’Aquin|Invalides|École-Militaire|Gros-Caillou','Champs-Élysées|Faubourg-du-Roule|Madeleine|Europe','Saint-Georges|Chaussée-d’Antin|Faubourg-Montmartre|Rochechouart','Saint-Vincent-de-Paul|Porte-Saint-Denis|Porte-Saint-Martin|Hôpital-Saint-Louis','Folie-Méricourt|Saint-Ambroise|Roquette|Sainte-Marguerite','Bel-Air|Picpus|Bercy|Quinze-Vingts','Salpêtrière|Gare|Maison-Blanche|Croulebarbe','Montparnasse|Parc-de-Montsouris|Petit-Montrouge|Plaisance','Saint-Lambert|Necker|Grenelle|Javel','Auteuil|Muette|Porte-Dauphine|Chaillot','Ternes|Plaine-de-Monceaux|Batignolles|Épinettes','Grandes-Carrières|Clignancourt|Goutte-d’Or|Chapelle','Villette|Pont-de-Flandre|Amérique|Combat','Belleville|Saint-Fargeau|Père-Lachaise|Charonne'];
+function hdrQuartierKey(v){return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^quartier(?:de|du|des)?/,'');}
+function hdrQuartierTags(root,quartiers,secteurs){
+ const q=(Array.isArray(quartiers)?quartiers:String(quartiers||'').split(/[\n;]/)).map(x=>String(x).trim()).filter(Boolean);
+ const ss=[...new Set((secteurs||[]).map(x=>Number(String(x).replace(/^S/i,''))).filter(n=>n>=1&&n<=20))].sort((a,b)=>a-b);
+ if(!q.length&&!ss.length)return;
+ const box=document.createElement('div');box.className='fiche-field';const h=document.createElement('h3');h.textContent='Quartiers';box.append(h);
+ const lookup=new Map();hdrParisQuartiers.forEach((v,i)=>v.split('|').forEach(x=>lookup.set(hdrQuartierKey(x),i+1)));
+ const groups=new Map(ss.map(n=>[n,[]]));const other=[];
+ for(const v of q){const n=lookup.get(hdrQuartierKey(v));if(groups.has(n))groups.get(n).push(v);else other.push(v);}
+ function row(n,items){const tags=document.createElement('div');tags.className='hdr-fiche-tags hdr-quartier-row';function tag(v,cls){const t=document.createElement('span');t.className='hdr-fiche-tag '+cls;t.textContent=v;tags.append(t)}if(n)tag(n+(n===1?'er':'e')+' arrondissement','secteur');items.forEach(v=>tag(v,'quartier'));box.append(tags);}
+ groups.forEach((items,n)=>row(n,items));if(other.length)row(null,other);root.append(box);
+}
 function hdrFactCards(root,f){const grid=document.createElement('div');grid.className='hdr-fact-grid';for(const [label,value] of [['Type de voie',f.type_voie],['Siècle',f.siecle],['Longueur',f.longueur_m?f.longueur_m+' m':''],['Largeur',f.largeur_m?f.largeur_m+' m':'']]){if(!String(value||'').trim())continue;const c=document.createElement('div');c.className='hdr-fact';const l=document.createElement('span');l.textContent=label;const v=document.createElement('strong');v.textContent=value;c.append(l,v);grid.append(c)}if(grid.childElementCount)root.append(grid)}
+
+// Use the measured layout viewport in iOS standalone, without subtracting safe areas twice.
+(function(){function resize(){if(!matchMedia('(max-width:999px)').matches){document.documentElement.style.removeProperty('--hdr-viewport-height');return;}const h=Math.max(window.innerHeight,document.documentElement.clientHeight);if(h>0)document.documentElement.style.setProperty('--hdr-viewport-height',h+'px');}resize();window.addEventListener('resize',resize);window.addEventListener('pageshow',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,250));})();
